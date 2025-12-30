@@ -1,0 +1,423 @@
+{
+  "Discord Command Skeleton": {
+    "prefix": "cmdjs",
+    "body": [
+      "module.exports = {",
+      "  name: '${1:commandName}',",
+      "  description: '${2:Description}',",
+      "  options: [],",
+      "  run: async (client, interaction) => {",
+      "    try {",
+      "      ${3:// Your code here}",
+      "      await interaction.reply('${4:Response}');",
+      "    } catch (err) {",
+      "      console.error(err);",
+      "      await interaction.reply('There was an error executing this command!');",
+      "    }",
+      "  }",
+      "};"
+    ],
+    "description": "JavaScript Discord slash command skeleton"
+  },
+
+  "Command Loader": {
+    "prefix": "loaderjs",
+    "body": [
+      "const fs = require('fs');",
+      "const path = require('path');",
+      "",
+      "module.exports = (client, commandsDir, useSubfolders = ${1:true}) => {",
+      "  if (useSubfolders) {",
+      "    fs.readdirSync(commandsDir).forEach(folder => {",
+      "      const folderPath = path.join(commandsDir, folder);",
+      "      if (fs.lstatSync(folderPath).isDirectory()) {",
+      "        fs.readdirSync(folderPath).filter(file => file.endsWith('.js')).forEach(file => {",
+      "          const command = require(path.join(folderPath, file));",
+      "          client.commands.set(command.name, command);",
+      "        });",
+      "      }",
+      "    });",
+      "  } else {",
+      "    fs.readdirSync(commandsDir).filter(file => file.endsWith('.js')).forEach(file => {",
+      "      const command = require(path.join(commandsDir, file));",
+      "      client.commands.set(command.name, command);",
+      "    });",
+      "  }",
+      "};"
+    ],
+    "description": "JavaScript command loader with optional subfolders"
+  },
+
+  "REST API Registration": {
+    "prefix": "restregjs",
+    "body": [
+      "const { REST, Routes } = require('discord.js');",
+      "const fs = require('fs');",
+      "",
+      "module.exports = async (clientId, guildId, token, commandsDir) => {",
+      "  const commands = [];",
+      "  fs.readdirSync(commandsDir).filter(file => file.endsWith('.js')).forEach(file => {",
+      "    const command = require(`${commandsDir}/${file}`);",
+      "    commands.push({ name: command.name, description: command.description, options: command.options || [] });",
+      "  });",
+      "  const rest = new REST({ version: '10' }).setToken(token);",
+      "  try {",
+      "    console.log('Refreshing application (/) commands.');",
+      "    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: commands });",
+      "    console.log('Successfully reloaded commands.');",
+      "  } catch (error) {",
+      "    console.error(error);",
+      "  }",
+      "};"
+    ],
+    "description": "Register JavaScript slash commands via REST API"
+  },
+
+  "Button Interaction": {
+    "prefix": "buttonjs",
+    "body": [
+      "client.on('interactionCreate', async (interaction) => {",
+      "  if (!interaction.isButton()) return;",
+      "  switch(interaction.customId) {",
+      "    case '${1:buttonId}':",
+      "      await interaction.reply('${2:Response}');",
+      "      break;",
+      "  }",
+      "});"
+    ],
+    "description": "Button interaction handler (JS)"
+  },
+
+  "Modal Interaction": {
+    "prefix": "modaljs",
+    "body": [
+      "client.on('interactionCreate', async (interaction) => {",
+      "  if (!interaction.isModalSubmit()) return;",
+      "  console.log(interaction.fields.getTextInputValue('${1:fieldId}'));",
+      "  await interaction.reply('${2:Response}');",
+      "});"
+    ],
+    "description": "Modal interaction handler (JS)"
+  },
+
+  "Embed Builder": {
+    "prefix": "embedjs",
+    "body": [
+      "const { EmbedBuilder } = require('discord.js');",
+      "",
+      "const embed = new EmbedBuilder()",
+      "  .setTitle('${1:Title}')",
+      "  .setDescription('${2:Description}')",
+      "  .setColor('${3:#00FF00}')",
+      "  .setFooter({ text: '${4:Footer}' })",
+      "  .setTimestamp();",
+      "",
+      "interaction.reply({ embeds: [embed] });"
+    ],
+    "description": "Embed builder snippet (JS)"
+  },
+
+  "Send Message": {
+    "prefix": "sendjs",
+    "body": [
+      "const channel = client.channels.cache.get('${1:channelId}');",
+      "if (channel && channel.isTextBased()) {",
+      "  await channel.send('${2:message}');",
+      "}"
+    ],
+    "description": "Send message to specific channel (JS)"
+  },
+
+  "Assign Role": {
+    "prefix": "assignrolejs",
+    "body": [
+      "const member = interaction.guild.members.cache.get('${1:memberId}');",
+      "const role = interaction.guild.roles.cache.get('${2:roleId}');",
+      "if (member && role) {",
+      "  await member.roles.add(role);",
+      "}"
+    ],
+    "description": "Assign role to member (JS)"
+  },
+
+  "Remove Role": {
+    "prefix": "removerolejs",
+    "body": [
+      "const member = interaction.guild.members.cache.get('${1:memberId}');",
+      "const role = interaction.guild.roles.cache.get('${2:roleId}');",
+      "if (member && role) {",
+      "  await member.roles.remove(role);",
+      "}"
+    ],
+    "description": "Remove role from member (JS)"
+  },
+
+  "Check Permission": {
+    "prefix": "permjs",
+    "body": [
+      "if (!interaction.member.permissions.has('${1:ADMINISTRATOR}')) {",
+      "  return await interaction.reply({ content: 'You do not have permission!', ephemeral: true });",
+      "}"
+    ],
+    "description": "Check member permissions (JS)"
+  },
+
+  "Kick Member": {
+    "prefix": "kickjs",
+    "body": [
+      "const member = interaction.guild.members.cache.get('${1:memberId}');",
+      "if (member) {",
+      "  await member.kick('${2:Reason}');",
+      "  await interaction.reply(`Kicked ${member.user.tag}`);",
+      "}"
+    ],
+    "description": "Kick member from server (JS)"
+  },
+
+  "Ban Member": {
+    "prefix": "banjs",
+    "body": [
+      "const user = await client.users.fetch('${1:userId}');",
+      "await interaction.guild.bans.create(user, { reason: '${2:Reason}' });",
+      "await interaction.reply(`Banned ${user.tag}`);"
+    ],
+    "description": "Ban user from server (JS)"
+  },
+
+  "Ready Event": {
+    "prefix": "readyjs",
+    "body": [
+      "client.on('ready', () => {",
+      "  console.log(`✓ Bot logged in as ${client.user.tag}`);",
+      "  client.user.setActivity('${1:Playing something}', { type: 'PLAYING' });",
+      "});"
+    ],
+    "description": "Ready event listener (JS)"
+  },
+
+  "Message Create Event": {
+    "prefix": "msgjs",
+    "body": [
+      "client.on('messageCreate', async (message) => {",
+      "  if (message.author.bot) return;",
+      "  if (!message.content.startsWith('${1:!}')) return;",
+      "  ${2:// Your code here}",
+      "});"
+    ],
+    "description": "Message create event handler (JS)"
+  },
+
+  "Guild Member Add Event": {
+    "prefix": "memberaddjs",
+    "body": [
+      "client.on('guildMemberAdd', async (member) => {",
+      "  const channel = member.guild.channels.cache.get('${1:channelId}');",
+      "  if (channel) {",
+      "    await channel.send(`Welcome ${member.user}!`);",
+      "  }",
+      "});"
+    ],
+    "description": "Guild member add event (JS)"
+  },
+
+  "Cooldown System": {
+    "prefix": "cooldownjs",
+    "body": [
+      "const cooldowns = new Map();",
+      "const cooldownTime = ${1:5000}; // 5 seconds",
+      "if (cooldowns.has(interaction.user.id)) {",
+      "  const remaining = cooldowns.get(interaction.user.id) - Date.now();",
+      "  return interaction.reply({ content: `Wait ${Math.ceil(remaining / 1000)}s`, ephemeral: true });",
+      "}",
+      "cooldowns.set(interaction.user.id, Date.now() + cooldownTime);",
+      "setTimeout(() => cooldowns.delete(interaction.user.id), cooldownTime);"
+    ],
+    "description": "Cooldown system for commands (JS)"
+  },
+
+  "Pagination": {
+    "prefix": "paginationjs",
+    "body": [
+      "const pages = [${1:'Page 1', 'Page 2', 'Page 3'}];",
+      "let currentPage = 0;",
+      "const embed = new EmbedBuilder()",
+      "  .setDescription(pages[currentPage])",
+      "  .setFooter({ text: `Page ${currentPage + 1}/${pages.length}` });",
+      "const msg = await interaction.reply({ embeds: [embed], fetchReply: true });",
+      "await msg.react('⬅️');",
+      "await msg.react('➡️');"
+    ],
+    "description": "Pagination system (JS)"
+  },
+
+  "Reaction Handler": {
+    "prefix": "reactionjs",
+    "body": [
+      "client.on('messageReactionAdd', async (reaction, user) => {",
+      "  if (user.bot) return;",
+      "  if (reaction.emoji.name === '${1:👍}') {",
+      "    ${2:// Your code here}",
+      "  }",
+      "});"
+    ],
+    "description": "Reaction add event handler (JS)"
+  },
+
+  "Select Menu": {
+    "prefix": "selectjs",
+    "body": [
+      "client.on('interactionCreate', async (interaction) => {",
+      "  if (!interaction.isStringSelectMenu()) return;",
+      "  if (interaction.customId === '${1:menuId}') {",
+      "    const selected = interaction.values[0];",
+      "    await interaction.reply(`You selected: ${selected}`);",
+      "  }",
+      "});"
+    ],
+    "description": "Select menu interaction handler (JS)"
+  },
+
+  "Autocomplete": {
+    "prefix": "autocompletejs",
+    "body": [
+      "client.on('interactionCreate', async (interaction) => {",
+      "  if (!interaction.isAutocomplete()) return;",
+      "  const options = ['${1:option1}', '${2:option2}', '${3:option3}'];",
+      "  const focused = interaction.options.getFocused();",
+      "  const filtered = options.filter(opt => opt.startsWith(focused));",
+      "  await interaction.respond(filtered.map(opt => ({ name: opt, value: opt })).slice(0, 25));",
+      "});"
+    ],
+    "description": "Autocomplete option handler (JS)"
+  },
+
+  "Context Menu Command": {
+    "prefix": "contextjs",
+    "body": [
+      "const { ContextMenuCommandBuilder, ApplicationCommandType } = require('discord.js');",
+      "",
+      "module.exports = {",
+      "  data: new ContextMenuCommandBuilder()",
+      "    .setName('${1:contextName}')",
+      "    .setType(ApplicationCommandType.${2:User}),",
+      "  run: async (client, interaction) => {",
+      "    await interaction.reply('${3:Response}');",
+      "  }",
+      "};"
+    ],
+    "description": "Context menu command skeleton (JS)"
+  },
+
+  "Slash Command with Options": {
+    "prefix": "cmdoptionjs",
+    "body": [
+      "const { SlashCommandBuilder } = require('discord.js');",
+      "",
+      "module.exports = {",
+      "  data: new SlashCommandBuilder()",
+      "    .setName('${1:command}')",
+      "    .setDescription('${2:Description}')",
+      "    .addStringOption(option => option",
+      "      .setName('${3:optionName}')",
+      "      .setDescription('${4:Option description}')",
+      "      .setRequired(true)),",
+      "  run: async (client, interaction) => {",
+      "    const value = interaction.options.getString('${3:optionName}');",
+      "    await interaction.reply(`You entered: ${value}`);",
+      "  }",
+      "};"
+    ],
+    "description": "Slash command with string option (JS)"
+  },
+
+  "Fetch User": {
+    "prefix": "fetchuserjs",
+    "body": [
+      "const user = await client.users.fetch('${1:userId}');",
+      "console.log(`${user.username}#${user.discriminator}`);",
+      "await user.send('${2:DM message}');"
+    ],
+    "description": "Fetch and message user (JS)"
+  },
+
+  "Get Guild Member": {
+    "prefix": "getmemberjs",
+    "body": [
+      "const member = await interaction.guild.members.fetch('${1:memberId}');",
+      "const embed = new EmbedBuilder()",
+      "  .setTitle(`Member Info: ${member.user.username}`)",
+      "  .setThumbnail(member.user.displayAvatarURL())",
+      "  .addFields(",
+      "    { name: 'Joined', value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:D>` }",
+      "  );",
+      "await interaction.reply({ embeds: [embed] });"
+    ],
+    "description": "Get and display member info (JS)"
+  },
+
+  "Logger Setup": {
+    "prefix": "loggerjs",
+    "body": [
+      "const log = (message, type = 'info') => {",
+      "  const timestamp = new Date().toLocaleTimeString();",
+      "  const prefix = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : 'ℹ️';",
+      "  console.log(`[${timestamp}] ${prefix} ${message}`);",
+      "};",
+      "",
+      "log('${1:message}', '${2:info}');"
+    ],
+    "description": "Simple logger function (JS)"
+  },
+
+  "Error Handler": {
+    "prefix": "errorjs",
+    "body": [
+      "process.on('unhandledRejection', (reason, promise) => {",
+      "  console.error('Unhandled Rejection:', reason);",
+      "});",
+      "",
+      "client.on('error', err => {",
+      "  console.error('Client error:', err);",
+      "});"
+    ],
+    "description": "Global error handler (JS)"
+  },
+
+  "Create Role": {
+    "prefix": "createrolejs",
+    "body": [
+      "const role = await interaction.guild.roles.create({",
+      "  name: '${1:Role Name}',",
+      "  color: '${2:#00FF00}',",
+      "  permissions: ['${3:SEND_MESSAGES}']",
+      "});",
+      "await interaction.reply(`Created role: ${role}`);"
+    ],
+    "description": "Create new role (JS)"
+  },
+
+  "Delete Message": {
+    "prefix": "deletemsgjs",
+    "body": [
+      "const message = await interaction.channel.messages.fetch('${1:messageId}');",
+      "await message.delete();",
+      "await interaction.reply({ content: 'Message deleted', ephemeral: true });"
+    ],
+    "description": "Fetch and delete message (JS)"
+  },
+
+  "Embed with Fields": {
+    "prefix": "embedfieldjs",
+    "body": [
+      "const embed = new EmbedBuilder()",
+      "  .setTitle('${1:Title}')",
+      "  .setColor('${2:#0099ff}')",
+      "  .addFields(",
+      "    { name: '${3:Field 1}', value: '${4:Value 1}', inline: false },",
+      "    { name: '${5:Field 2}', value: '${6:Value 2}', inline: true }",
+      "  );",
+      "await interaction.reply({ embeds: [embed] });"
+    ],
+    "description": "Embed with multiple fields (JS)"
+  }
+}

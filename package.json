@@ -1,0 +1,43 @@
+{
+  "name": "discord-bot-snippets",
+  "displayName": "Discord Bot Snippets (TS & JS)",
+  "description": "Fast Discord.js TypeScript and JavaScript snippets for daily bot development (Not affiliated with Discord or Discord.js)",
+  "version": "0.0.1",
+  "publisher": "Adrien-dev",
+  "license": "MIT",
+  "author": {
+    "name": "Adrien"
+  },
+  "homepage": "https://github.com/AdrienA4/djs-snippets",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AdrienA4/djs-snippets"
+  },
+  "bugs": {
+    "url": "https://github.com/AdrienA4/djs-snippets/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Snippets"],
+  "keywords": [
+    "discord",
+    "discord.js",
+    "snippets",
+    "javascript",
+    "typescript",
+    "bot"
+  ],
+  "contributes": {
+    "snippets": [
+      {
+        "language": "typescript",
+        "path": "./snippets/discord-ts.json"
+      },
+      {
+        "language": "javascript",
+        "path": "./snippets/discord-js.json"
+      }
+    ]
+  }
+}
